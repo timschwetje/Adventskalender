@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import QuizBoard from "../../components/QuizBoard";
 import { quizDays, type QuizDay } from "../../content/quizDays";
+import { getCurrentAdventDay } from "../../lib/adventCalendar";
+import { isDayUnlocked } from "../../lib/dayUnlock";
 
 type Props = { params: Promise<{ day: string }> };
 
@@ -38,11 +40,12 @@ export default async function DayPage({ params }: Props) {
 async function UnlockedQuiz({ entry }: { entry: QuizDay }) {
   await connection();
 
-  const now = new Date();
-  const unlockAll = process.env.UNLOCK_ALL === "true";
-  const allowed =
-    unlockAll || (now.getMonth() === 11 && now.getDate() >= entry.day);
-  if (!allowed) notFound(); // blocked even if you type the URL directly
+  if (
+    getCurrentAdventDay() < entry.day ||
+    !(await isDayUnlocked(entry.day))
+  ) {
+    notFound();
+  }
 
   return (
     <main className="flex min-h-screen flex-col items-center bg-black/40 px-4 py-8 text-white sm:py-12">

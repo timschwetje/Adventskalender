@@ -4,6 +4,8 @@ import { Mountains_of_Christmas } from "next/font/google";
 import { connection } from "next/server";
 import DoorGrid from "./components/DoorGrid";
 import { quizDays } from "./content/quizDays";
+import { getCurrentAdventDay } from "./lib/adventCalendar";
+import { getUnlockedDays } from "./lib/dayUnlock";
 
 const christmasScript = Mountains_of_Christmas({
   subsets: ["latin"],
@@ -51,7 +53,14 @@ export default function Home() {
 
 async function CalendarDoors() {
   await connection();
-  const unlockAll = process.env.UNLOCK_ALL === "true";
+  const today = getCurrentAdventDay();
+  const unlockedDays = await getUnlockedDays();
 
-  return <DoorGrid days={quizDays} unlockAll={unlockAll} />;
+  return (
+    <DoorGrid
+      days={quizDays}
+      initialToday={today}
+      initialUnlockedDays={unlockedDays}
+    />
+  );
 }

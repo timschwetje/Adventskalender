@@ -39,16 +39,19 @@ cp .env.example .env
 nano .env
 ```
 
-Keep the production defaults:
+Set the public port:
 
 ```dotenv
 APP_PORT=3000
-UNLOCK_ALL=false
 ```
 
-`UNLOCK_ALL=false` enforces the calendar date for doors and quiz pages. Use
-`true` only for testing; this setting is read by the server at runtime and
-does not require a new image build.
+Before building, set a unique non-empty password for each day in
+`app/lib/dayPasswords.ts`. Empty entries keep their doors locked. Passwords are
+checked server-side, and successful unlocks are stored in HTTP-only cookies.
+Doors become clickable on their numbered date in the Europe/Berlin time zone;
+the password is still required to open the quiz.
+Do not publish configured passwords in a public repository. Use HTTPS when
+exposing password entry outside a trusted local network.Xnv8ibWFxmzDea4
 
 Create the persistent directory used by the overall scoreboard:
 

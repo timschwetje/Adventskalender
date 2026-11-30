@@ -89,8 +89,6 @@ export default function QuizBoard({
   const [selectedBy, setSelectedBy] = useState(0);
   const [gameStarted, setGameStarted] = useState(false);
   const [setupComplete, setSetupComplete] = useState(false);
-  const [winnerPreview, setWinnerPreview] = useState(false);
-  const [tieBreakerPreview, setTieBreakerPreview] = useState(false);
   const [winnerDismissed, setWinnerDismissed] = useState(false);
   const [tieBreakerOrder, setTieBreakerOrder] = useState<number[]>([]);
   const [tieBreakerRound, setTieBreakerRound] = useState(0);
@@ -187,24 +185,17 @@ export default function QuizBoard({
       ? null
       : tieBreakerQuestions[tieBreakerQuestionIndex];
   const tieBreakerActive =
-    (tieBreakerPreview || (gameComplete && initialTiedPlayers.length > 1)) &&
+    gameComplete &&
+    initialTiedPlayers.length > 1 &&
     tieBreakerWinners === null &&
     tieBreakerQuestion !== null;
   const winnerDialogVisible =
-    (winnerPreview ||
-      tieBreakerPreview ||
-      (gameComplete &&
-        (initialTiedPlayers.length < 2 || tieBreakerOrder.length > 0))) &&
+    gameComplete &&
+    (initialTiedPlayers.length < 2 || tieBreakerOrder.length > 0) &&
     !winnerDismissed;
-  const displayWinners =
-    tieBreakerPreview && tieBreakerWinners !== null
-      ? leaderboard.filter((player) =>
-          tieBreakerWinners.includes(player.playerIndex),
-        )
-      : winners;
+  const displayWinners = winners;
   const matchReadyToSave =
     gameComplete &&
-    !tieBreakerPreview &&
     (initialTiedPlayers.length < 2 || tieBreakerWinners !== null);
   const matchSaveBody =
     matchReadyToSave && matchId
@@ -372,19 +363,7 @@ export default function QuizBoard({
   }
 
   function closeWinner() {
-    if (gameComplete && !tieBreakerPreview) {
-      setWinnerDismissed(true);
-    }
-    setWinnerPreview(false);
-    if (tieBreakerPreview) {
-      setTieBreakerPreview(false);
-      setTieBreakerOrder([]);
-      setTieBreakerRound(0);
-      setTieBreakerParticipants([]);
-      setTieBreakerGuesses({});
-      setTieBreakerResult(null);
-      setTieBreakerWinners(null);
-    }
+    if (gameComplete) setWinnerDismissed(true);
   }
 
   function startGame() {
@@ -405,24 +384,6 @@ export default function QuizBoard({
     setMatchSaveStatus("pending");
     setMatchSaveError(null);
     setSetupComplete(true);
-  }
-
-  function startTieBreakerPreview() {
-    if (playerCount < 2) return;
-
-    setWinnerPreview(false);
-    setTieBreakerPreview(true);
-    setWinnerDismissed(false);
-    setTieBreakerOrder(
-      createRandomQuestionOrder(tieBreakerQuestions.length),
-    );
-    setTieBreakerRound(0);
-    setTieBreakerParticipants(
-      Array.from({ length: playerCount }, (_, playerIndex) => playerIndex),
-    );
-    setTieBreakerGuesses({});
-    setTieBreakerResult(null);
-    setTieBreakerWinners(null);
   }
 
   function submitTieBreakerGuess(event: FormEvent<HTMLFormElement>) {
@@ -604,33 +565,6 @@ export default function QuizBoard({
                 </>
               )}
             </p>
-          )}
-          {!gameComplete && (
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setWinnerPreview(true);
-                  setWinnerDismissed(false);
-                }}
-                className="text-xs font-medium text-white/50 underline decoration-white/25 underline-offset-4 transition hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-100"
-              >
-                Gewinneranzeige testen
-              </button>
-              <button
-                type="button"
-                disabled={playerCount < 2}
-                onClick={startTieBreakerPreview}
-                title={
-                  playerCount < 2
-                    ? "Für ein Stechen müssen mindestens zwei Spieler mitspielen."
-                    : undefined
-                }
-                className="text-xs font-medium text-white/50 underline decoration-white/25 underline-offset-4 transition hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Stechen testen
-              </button>
-            </div>
           )}
         </div>
       </section>
@@ -937,21 +871,13 @@ export default function QuizBoard({
             🎉
           </p>
           <p className="relative mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-amber-100/70">
-            {winnerPreview || tieBreakerPreview
-              ? "Vorschau"
-              : "Quiz abgeschlossen"}
+            Quiz abgeschlossen
           </p>
           <h2
             id="winner-dialog-title"
             className="relative mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl"
           >
-            {winnerPreview
-              ? displayWinners.length > 1
-                ? "Ein großartiger Gleichstand!"
-                : "Geschafft!"
-              : tieBreakerPreview && tieBreakerWinners
-                ? "Stechen getestet!"
-                : tieBreakerActive
+            {tieBreakerActive
                 ? "Gleichstand! Schätzfrage"
                 : tieBreakerWinners && tieBreakerWinners.length > 1
                   ? "Ein fairer Gleichstand!"
@@ -960,11 +886,7 @@ export default function QuizBoard({
                     : "Geschafft!"}
           </h2>
           <p className="relative mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
-            {winnerPreview
-              ? "So sieht eure Gewinneranzeige aus. Der Spielstand bleibt unverändert."
-              : tieBreakerPreview && tieBreakerWinners
-                ? "Test abgeschlossen – Punktestand und Rangliste bleiben unverändert."
-                : tieBreakerActive
+            {tieBreakerActive
                 ? "Die punktgleichen Spieler schätzen dieselbe Zahl. Wer am nächsten liegt, gewinnt. Bleibt es gleich, folgt die nächste zufällige Frage."
                 : tieBreakerWinners && tieBreakerWinners.length > 1
                   ? "Auch nach 50 Schätzfragen ist es unentschieden. Ihr teilt euch den ersten Platz!"
@@ -1117,9 +1039,7 @@ export default function QuizBoard({
             </Link>
           )}
 
-          {(gameComplete || tieBreakerPreview) &&
-            tieBreakerWinners !== null &&
-            tieBreakerResult && (
+          {gameComplete && tieBreakerWinners !== null && tieBreakerResult && (
             <p className="relative mx-auto mt-5 max-w-xl text-sm text-white/65">
               Schätzfrage: {formatNumber(tieBreakerQuestions[tieBreakerResult.questionIndex].answer)}{" "}
               {tieBreakerQuestions[tieBreakerResult.questionIndex].unit}
