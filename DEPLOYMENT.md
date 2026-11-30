@@ -51,7 +51,7 @@ checked server-side, and successful unlocks are stored in HTTP-only cookies.
 Doors become clickable on their numbered date in the Europe/Berlin time zone;
 the password is still required to open the quiz.
 Do not publish configured passwords in a public repository. Use HTTPS when
-exposing password entry outside a trusted local network.Xnv8ibWFxmzDea4
+exposing password entry outside a trusted local network.
 
 Create the persistent directory used by the overall scoreboard:
 
