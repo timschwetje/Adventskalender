@@ -9,8 +9,6 @@ import { isDayUnlocked } from "../../lib/dayUnlock";
 
 type Props = { params: Promise<{ day: string }> };
 
-export const instant = false;
-
 export function generateStaticParams() {
   return quizDays.map((entry) => ({ day: String(entry.day) }));
 }
